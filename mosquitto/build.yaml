@@ -1,7 +1,7 @@
 ---
 build_from:
-  aarch64: ghcr.io/laretontechnologies/base-debian:trixie-2026.08.0
-  amd64: ghcr.io/laretontechnologies/base-debian:trixie-2026.08.0
+  aarch64: ghcr.io/laretontechnologies/base-debian:trixie-2026.11.1
+  amd64: ghcr.io/laretontechnologies/base-debian:trixie-2026.11.1
 args:
   MOSQUITTO_VERSION: 2.1.2
   MOSQUITTO_AUTH_VERSION: 3.0.0
