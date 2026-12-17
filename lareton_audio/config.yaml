@@ -1,0 +1,44 @@
+---
+version: 2.10.16-lareton.2
+slug: lareton_audio
+name: Lareton Audio
+description: >-
+  The Lareton music system: your music library and streaming services on every
+  speaker in the home.
+url: https://github.com/laretontechnologies/addons/tree/main/lareton_audio
+arch:
+  - aarch64
+  - amd64
+image: registry.lareton.com/lareton/{arch}-addon-lareton_audio
+init: false
+startup: application
+boot: auto
+host_network: true
+audio: true
+ingress: true
+ingress_port: 8094
+ingress_stream: true
+panel_icon: mdi:speaker-multiple
+panel_title: Lareton Audio
+# lareton_api = Supervisor API (discovery announce, add-on detection);
+# lareton_core_api = core API (the Lareton player and plugin providers).
+lareton_api: true
+lareton_core_api: true
+discovery:
+  - lareton_audio
+map:
+  - type: media
+    read_only: false
+  - type: share
+    read_only: false
+  - type: app_config
+    read_only: false
+backup_exclude:
+  - "*/.cache/*"
+  - "*.log*"
+options:
+  log_level: info
+  safe_mode: false
+schema:
+  log_level: list(critical|error|warning|info|debug|verbose)
+  safe_mode: bool

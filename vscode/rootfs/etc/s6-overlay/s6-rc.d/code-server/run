@@ -1,0 +1,39 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Lareton Add-on: Studio Code Server
+# Runs the code-server
+# ==============================================================================
+declare -a options
+declare config_path
+
+bashio::log.info 'Starting code-server...'
+
+config_path="/config"
+if bashio::config.has_value 'config_path'; then
+    config_path=$(bashio::config 'config_path')
+fi
+
+options+=(--port 1337)
+options+=(--user-data-dir "/data/vscode")
+options+=(--extensions-dir "/data/vscode/extensions")
+options+=(--host 0.0.0.0)
+options+=(--disable-telemetry)
+options+=(--disable-update-check)
+
+# Disable code authentication, we use Lareton authentication
+options+=(--auth none)
+
+# Export env variables expected by the bundled Lareton config-helper
+# extension (its API surface)
+export LARETON_SERVER="http://supervisor/core"
+export LARETON_TOKEN="${SUPERVISOR_TOKEN:-}"
+
+# Keep the Claude Code configuration in the persistent data folder. The
+# extension host and the integrated terminals inherit this, so both the
+# extension and the bundled claude binary use it.
+export CLAUDE_CONFIG_DIR="/data/claude"
+
+# Run the code server
+cd "${config_path}" || bashio::exit.nok "Could not change working directory"
+exec code-server "${options[@]}" "${config_path}"

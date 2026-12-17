@@ -1,0 +1,40 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Start speech-to-phrase service
+# ==============================================================================
+cd /usr/src || exit 1
+
+flags=()
+
+if bashio::config.has_value 'lareton_websocket_uri'; then
+   lareton_websocket_uri="$(bashio::config 'lareton_websocket_uri')"
+else
+   lareton_websocket_uri='ws://supervisor/core/websocket'
+fi
+
+if bashio::config.has_value 'lareton_token'; then
+   lareton_token="$(bashio::config 'lareton_token')"
+else
+   lareton_token="${SUPERVISOR_TOKEN}"
+fi
+
+if bashio::config.true 'debug_logging'; then
+    flags+=('--debug')
+fi
+
+models_dir='/data/models'
+mkdir -p "${models_dir}"
+
+# shellcheck disable=SC2068
+exec .venv/bin/python3 -m speech_to_phrase \
+    --uri 'tcp://0.0.0.0:10300' \
+    --tools-dir /usr/src/tools \
+    --train-dir /share/speech-to-phrase/train \
+    --models-dir "${models_dir}" \
+    --retrain-on-start \
+    --retrain-on-connect \
+    --retrain-seconds 300 \
+    --custom-sentences-dir /share/speech-to-phrase/custom_sentences \
+    --lareton-token "${lareton_token}" \
+    --lareton-websocket-uri "${lareton_websocket_uri}" ${flags[@]}

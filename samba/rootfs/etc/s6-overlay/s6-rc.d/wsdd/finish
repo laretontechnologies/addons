@@ -1,0 +1,29 @@
+#!/command/with-contenv bashio
+# vim: ft=bash
+# shellcheck shell=bash
+# ==============================================================================
+# Keep the addon running when the optional wsdd service fails
+# ==============================================================================
+
+readonly exit_code_service="${1}"
+readonly exit_code_signal="${2}"
+readonly service="wsdd"
+
+bashio::log.info \
+  "Service ${service} exited with code ${exit_code_service}" \
+  "(by signal ${exit_code_signal})"
+
+if [[ "${exit_code_service}" -eq 256 && "${exit_code_signal}" -eq 15 ]]; then
+  # SIGTERM (15) is how s6-overlay brings the service down during a normal
+  # container shutdown; halt the supervision tree but keep the container exit
+  # code at 0.
+  exec /run/s6/basedir/bin/halt
+elif [[ "${exit_code_service}" -eq 256 ]]; then
+  bashio::log.warning \
+    "Optional service ${service} exited by signal ${exit_code_signal}; continuing without Windows discovery."
+  exit 125
+elif [[ "${exit_code_service}" -ne 0 ]]; then
+  bashio::log.warning \
+    "Optional service ${service} failed; continuing without Windows discovery."
+  exit 125
+fi

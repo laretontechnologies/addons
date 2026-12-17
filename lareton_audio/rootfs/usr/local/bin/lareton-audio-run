@@ -1,0 +1,42 @@
+#!/bin/sh
+# Start the Lareton Audio server inside Lareton.
+# Options come from /data/options.json (written by the Supervisor).
+# Provider keys: ours from the image, overridden key-by-key by the user's own
+# /config/app_vars.json (the app_config map), passed via MASS_APP_VARS_FILE.
+set -eu
+PY=/app/venv/bin/python
+
+eval "$("$PY" - <<'PYEOF'
+import json, shlex
+try:
+    opts = json.load(open("/data/options.json"))
+except (OSError, ValueError):
+    opts = {}
+level = str(opts.get("log_level", "info"))
+print(f"LOG_LEVEL={shlex.quote(level)}")
+print("SAFE_MODE=" + ("--safe-mode" if opts.get("safe_mode") else "--no-safe-mode"))
+PYEOF
+)"
+
+"$PY" - <<'PYEOF'
+import json, os
+merged = {}
+for path in ("/etc/lareton-audio/app_vars.json", "/config/app_vars.json"):
+    try:
+        data = json.load(open(path))
+    except (OSError, ValueError):
+        continue
+    if isinstance(data, dict):
+        merged.update({str(k): str(v) for k, v in data.items() if v})
+os.makedirs("/data/.lareton-audio", exist_ok=True)
+with open("/data/.lareton-audio/app_vars.json", "w") as fh:
+    json.dump(merged, fh)
+os.chmod("/data/.lareton-audio/app_vars.json", 0o600)
+PYEOF
+export MASS_APP_VARS_FILE=/data/.lareton-audio/app_vars.json
+
+exec /usr/local/bin/entrypoint.sh \
+    --data-dir /data \
+    --cache-dir /data/.cache \
+    --log-level "$LOG_LEVEL" \
+    "$SAFE_MODE"

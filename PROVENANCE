@@ -1,0 +1,4 @@
+repo: addons
+upstream: see NOTICE/LICENSE where the code derives from an upstream project
+source_branch: apx-229-lareton @ 6d5d7918aa9245df6c09b5ade22e48f38d286c3b
+history: starts here; earlier history is not carried.

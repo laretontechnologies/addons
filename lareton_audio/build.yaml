@@ -1,0 +1,6 @@
+---
+# The Lareton Audio server image, built by lareton-audio-server CI from its
+# Dockerfile (which builds FROM lareton-audio-base).
+build_from:
+  aarch64: registry.lareton.com/lareton/lareton-audio-server:2.10.16-lareton.2
+  amd64: registry.lareton.com/lareton/lareton-audio-server:2.10.16-lareton.2
