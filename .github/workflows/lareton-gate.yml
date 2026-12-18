@@ -27,8 +27,8 @@ name: lareton-gate
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+  # No pull_request trigger: this repo is public and builds on our
+  # self-hosted runners, so only pushes to main by org members run here.
 
 concurrency:
   group: lareton-gate-${{ github.ref }}
