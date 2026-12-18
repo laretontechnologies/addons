@@ -31,7 +31,7 @@ RUN \
     && python3 -m venv .venv \
     && .venv/bin/pip3 install --no-cache-dir \
         --extra-index-url https://wheels.lareton.com/simple/ \
-        "speech-to-phrase @ https://github.com/laretontechnologies/speech-to-phrase/archive/refs/tags/v${SPEECH_TO_PHRASE_VERSION}.tar.gz" \
+        "speech-to-phrase @ https://sources.lareton.com/speech-to-phrase/v${SPEECH_TO_PHRASE_VERSION}.tar.gz" \
     && apt-get remove --yes build-essential \
     && apt-get autoclean \
     && apt-get purge \

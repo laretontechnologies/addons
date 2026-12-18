@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.10.16-lareton.3
+
+- Built on Lareton Audio server 2.10.16-lareton.3.
+
 ## 2.10.16-lareton.2
 
 - Fix Open Web UI and the Lareton connection: the app now authenticates
