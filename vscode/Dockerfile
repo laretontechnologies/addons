@@ -70,7 +70,7 @@ RUN \
     # Lareton Config Helper installs from the org release asset, not the
     # marketplace (own fork; the loop below skips its line)
     && curl -fJL --retry 5 -o /tmp/lareton.lareton-config-helper-2.2.3.vsix \
-        "https://sources.lareton.com/config-helper/v2.2.3-lareton.1/lareton-config-helper-2.2.3.vsix" \
+        "https://sources.lareton.com/config-helper/v2.2.3-lareton.2/lareton-config-helper-2.2.3.vsix" \
     && mkdir -p /usr/local/lib/code-server/lib/vscode/extensions/lareton.lareton-config-helper-2.2.3 \
     && bsdtar --strip-components=1 -xf /tmp/lareton.lareton-config-helper-2.2.3.vsix \
         -C /usr/local/lib/code-server/lib/vscode/extensions/lareton.lareton-config-helper-2.2.3 extension \

@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.2.0.1
+
+- Lareton config helper rebuilt against js-websocket 9.8.0.
+
 ## 7.2.0
 
 Tracks upstream 7.2.0 (covers 7.0.0 to 7.2.0).
