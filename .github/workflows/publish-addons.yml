@@ -208,6 +208,14 @@ jobs:
             if [ "$(uname)" = "Linux" ]; then
               docker image prune -a -f --filter until=168h || true
             fi
+            # Pool runners take one job at a time and own nothing between
+            # jobs, so a week-old filter leaves them full after a busy day.
+            case "$RUNNER_NAME" in
+              lareton-pool-*)
+                docker image prune -af || true
+                docker buildx prune -af || docker builder prune -af || true
+                ;;
+            esac
             df -Ph .
           fi
 
