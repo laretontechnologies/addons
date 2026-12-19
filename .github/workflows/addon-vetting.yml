@@ -1,0 +1,59 @@
+# Add-on vetting (APX-199): every add-on's runtime files are scanned for
+# upstream names that do not exist on a Lareton hub (legacy token variable,
+# hostnames, core port and routes, config folder, DNS suffix). A finding fails
+# the run. Permissions that need a human look (full access, docker control,
+# host network/pid, security profile off, device access) are listed in the log.
+#
+# The check lives in build-pipeline (tools/addon_vet), because it has to spell
+# the legacy names and this repo is public. Read it with the same read-only
+# deploy key the denylist gate uses.
+#
+# No pull_request trigger: this repo is public and builds on our self-hosted
+# runners. Vet a contribution locally before merging it:
+#   python3 <build-pipeline>/tools/addon_vet/addon_vet.py <addon-dir>
+name: addon-vetting
+
+# yamllint disable-line rule:truthy
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: addon-vetting-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  vet:
+    name: add-on vetting
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ${{ fromJSON(vars.LARETON_RUNSON_AMD64 || '["self-hosted","lareton-builder","linux","X64"]') }}
+    permissions:
+      contents: read
+    steps:
+      - name: checkout addons
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: checkout build-pipeline (vetting tool)
+        env:
+          BUILD_PIPELINE_KEY_B64: ${{ secrets.BUILD_PIPELINE_TOKEN }}
+        run: |
+          key_file=$(mktemp)
+          chmod 600 "$key_file"
+          echo "$BUILD_PIPELINE_KEY_B64" | base64 -d | base64 -d > "$key_file"
+          GIT_SSH_COMMAND="ssh -i $key_file -o StrictHostKeyChecking=accept-new" \
+            git clone --depth=1 git@github.com:laretontechnologies/build-pipeline.git "$RUNNER_TEMP/build-pipeline"
+          rm -f "$key_file"
+
+      # The Linux builder's python3.12 ships PyYAML (see lareton-gate.yml).
+      - name: vet every add-on
+        run: |
+          set -eu
+          for c in python3.12 python3.13 python3; do
+            if command -v "$c" >/dev/null && "$c" -c 'import yaml' 2>/dev/null; then py="$c"; break; fi
+          done
+          "${py:?no python3 with PyYAML on this runner}" \
+            "$RUNNER_TEMP/build-pipeline/tools/addon_vet/addon_vet.py" "$GITHUB_WORKSPACE"
